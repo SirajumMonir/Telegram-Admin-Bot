@@ -1,0 +1,333 @@
+{
+  "name": "Telegram Admin Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour",
+              "minute": 59
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "17WZogYHjYart_jvlmP4Hdd5JUFw-_oDuOPhb_Ft07rE",
+          "mode": "list",
+          "cachedResultName": "Sleeping Patterns and Health Among Students2.0 (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17WZogYHjYart_jvlmP4Hdd5JUFw-_oDuOPhb_Ft07rE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 813484145,
+          "mode": "list",
+          "cachedResultName": "Form responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17WZogYHjYart_jvlmP4Hdd5JUFw-_oDuOPhb_Ft07rE/edit#gid=813484145"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f28655c4-f70b-45e9-8539-95fbe6d72b55",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "EPkOR5jlEw3a4noi",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json[' 7. How would you rate your overall sleep quality?  '] }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "lte"
+                    },
+                    "id": "4fa0d21e-7975-425d-8e36-597ef9df6673"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Poor Sleep"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "353a3f1a-8744-4cfc-bcf3-c363cb3eee95",
+                    "leftValue": "={{ $json[' 7. How would you rate your overall sleep quality?  '] }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Good Sleep"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "f9d2dce5-3235-458c-a1e7-0a846af2bf4d",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"model\": \"meta-llama/llama-3-8b-instruct\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Write a short, empathetic thank you email to a university student named \" + $json[\"Full Name \"] + \" for participating in a research survey about digital devices and sleep. Mention that you noticed they are struggling with sleep and provide a quick, friendly tip to reduce screen time before bed. Important: Provide only the email body. Do NOT include a subject line. Sign off the email as 'Sirajum Monir'.\"\n    }\n  ]\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        -96
+      ],
+      "id": "28a003f1-ccfd-46c5-a403-0c628b39b617",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"model\": \"meta-llama/llama-3-8b-instruct\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Write a short, cheerful thank you email to a university student named \" + $json[\"Full Name \"] + \" for participating in a research survey about digital devices and sleep. Praise them for maintaining good sleep habits despite using digital devices and encourage them to keep it up. Important: Provide only the email body. Do NOT include a subject line. Sign off the email as 'Sirajum Monir'.\"\n    }\n  ]\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        96
+      ],
+      "id": "798507f5-a6c1-4235-9225-2d697c50dabf",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "fromEmail": "sirajummonir20@gmail.com",
+        "toEmail": "={{ $('Switch').item.json['Email Address  '] }}",
+        "subject": "=Thank you for your response, {{ $('Switch').item.json['Full Name '] }}",
+        "emailFormat": "=text",
+        "text": "={{ $json.choices[0].message.content }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "325790d0-e377-4d6e-a5e6-fb155ae76850",
+      "name": "Send an Email",
+      "webhookId": "07081cca-3d77-4fab-8e32-5ba6b0408dc8",
+      "credentials": {
+        "smtp": {
+          "id": "mlAw1OAyhwHGwCTH",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "sirajummonir20@gmail.com",
+        "toEmail": "={{ $('Switch').item.json['Email Address  '] }}",
+        "subject": "=Thank you for your response,  {{ $('Switch').item.json['Full Name '] }}",
+        "emailFormat": "text",
+        "text": "={{ $json.choices[0].message.content }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        624,
+        96
+      ],
+      "id": "403f1823-27c0-41dc-afc2-834770009a0a",
+      "name": "Send an Email1",
+      "webhookId": "068fd599-2c12-4a88-94c3-e0953077ae50",
+      "credentials": {
+        "smtp": {
+          "id": "mlAw1OAyhwHGwCTH",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1471872796",
+        "text": "=🚨 New Survey Response!\n\n👤 Name: {{ $('Google Sheets Trigger').item.json['Full Name '] }}\n💤 Sleep Rating: {{ $('Google Sheets Trigger').item.json['4. On average, how many hours of sleep do you get per night?  '] }} / 5\n\nThe AI has successfully sent the customized thank you email to the user.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "a53202cd-457b-424e-9b2a-a8de08e75e70",
+      "name": "Send a text message",
+      "webhookId": "f556d157-39cf-449b-9e82-15035a2d3f5b",
+      "credentials": {
+        "telegramApi": {
+          "id": "Q84NoD3ngPy7ib6J",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Send an Email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "dynamic",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "timezone": "Africa/Bangui"
+  },
+  "versionId": "784fa7e5-1f15-4133-bcaf-31ed73c75e04",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7118959e1ad18fc85a3dafbee478e12e6dd7dc52dc2b23d0535b7764f79c7994"
+  },
+  "id": "bhO3IrGz7unDPRfu",
+  "tags": []
+}
